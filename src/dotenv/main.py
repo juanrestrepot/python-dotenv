@@ -480,3 +480,28 @@ def _is_file_or_fifo(path: StrPath) -> bool:
         return False
 
     return stat.S_ISFIFO(st.st_mode)
+
+
+def mask_value(value: str, visible: int = 4) -> str:
+    """
+    Mask a sensitive value for safe display.
+
+    Returns the last ``visible`` characters of ``value`` preceded by asterisks,
+    so that the total length of the result equals the length of the original
+    value.  This reveals the tail of the secret (useful for identification)
+    without exposing the full content.
+
+    Parameters:
+        value: The sensitive string to mask.
+        visible: Number of trailing characters to leave visible.  If
+            ``visible <= 0`` or ``len(value) <= visible``, the entire value
+            is masked with asterisks.  An empty value returns an empty string.
+
+    Returns:
+        The masked string with the same length as ``value``.
+    """
+    if len(value) == 0:
+        return ""
+    if visible <= 0 or len(value) <= visible:
+        return "*" * len(value)
+    return "*" * (len(value) - visible) + value[-visible:]
